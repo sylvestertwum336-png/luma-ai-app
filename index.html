@@ -47,14 +47,14 @@ textarea{display:block;width:100%;height:48px;max-height:120px;resize:none;backg
 .modal-box input,.modal-box select{width:100%;padding:13px;margin:10px 0 18px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px}
 .modal-box label{font-size:13px}.primary{background:var(--accent);color:var(--accentText);border:0;border-radius:10px;padding:12px 17px}
 .secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px 17px}
-.typing{color:var(--muted)}.menu-button{display:none}
-@media(max-width:650px){.sidebar{display:none;position:fixed;z-index:5;inset:0 auto 0 0;width:270px;box-shadow:10px 0 30px #0005}.sidebar.open{display:flex}.menu-button{display:inline-block}.messages{padding:12px}.welcome{margin-top:16vh}.welcome h1{font-size:28px}.composer-wrap{padding:8px 10px 15px}}
+.typing{color:var(--muted)}.menu-button{display:none}.sidebar-close{display:none;background:none;border:0;font-size:25px;padding:4px 10px}.drawer-overlay{display:none;position:fixed;inset:0;background:#0009;z-index:4}.drawer-overlay.show{display:block}
+@media(max-width:650px){.sidebar-close{display:block}.sidebar{display:none;position:fixed;z-index:5;inset:0 auto 0 0;width:270px;box-shadow:10px 0 30px #0005}.sidebar.open{display:flex}.menu-button{display:inline-block}.messages{padding:12px}.welcome{margin-top:16vh}.welcome h1{font-size:28px}.composer-wrap{padding:8px 10px 15px}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeSidebar()"></div><div class="app">
 <aside class="sidebar" id="sidebar">
- <div class="brand"><span class="brand-mark"><svg viewBox="0 0 100 100" fill="none" aria-label="LUMA logo"><path d="M27 18V78H76" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg></span>LUMA</div>
+ <div class="brand"><span class="brand-mark"><svg viewBox="0 0 100 100" fill="none" aria-label="LUMA logo"><path d="M27 18V78H76" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg></span>LUMA <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close menu">×</button></div>
  <button class="new" onclick="newChat()">＋ New chat</button>
  <div class="history-title">RECENT CONVERSATIONS</div><div class="history" id="history"></div>
  <div class="side-bottom">
@@ -106,7 +106,7 @@ textarea{display:block;width:100%;height:48px;max-height:120px;resize:none;backg
   <select id="themeChoice" onchange="applyTheme(this.value)"><option value="dark">Dark</option><option value="light">Light</option></select>
   <label for="fontChoice">Text size</label>
   <select id="fontChoice" onchange="applyFont(this.value)"><option value="13px">Small</option><option value="15px">Normal</option><option value="17px">Large</option><option value="19px">Extra large</option></select>
-  <p style="color:var(--muted);font-size:11px;line-height:1.5">For private testing only: this browser app sends your key directly to Groq. Do not publish or share this page with a real key. A secure backend is required before public launch.</p>
+  <p style="color:var(--muted);font-size:11px;line-height:1.5">This is a personal-use version. Your Groq key stays only in this page while it is open and is sent directly to Groq when you chat. Do not share this file or use a real key on a public website. Sign-in, shared private keys, usage tracking and an owner dashboard are not included.</p>
   <button class="primary" onclick="saveSettings()">Save settings</button> <button class="secondary" onclick="closeSettings()">Close</button>
  </div>
 </div>
@@ -122,7 +122,9 @@ function saveSettings(){apiKey=$("apiKey").value.trim();applyTheme($("themeChoic
 function applyTheme(theme){document.body.classList.toggle("light",theme==="light");localStorage.setItem("luma-theme",theme);}
 function applyFont(size){document.documentElement.style.setProperty("--fontSize",size);localStorage.setItem("luma-font",size);}
 function toggleTheme(){applyTheme(document.body.classList.contains("light")?"dark":"light");}
-function toggleSidebar(){$("sidebar").classList.toggle("open");}
+function toggleSidebar(){const opening=!$("sidebar").classList.contains("open");$("sidebar").classList.toggle("open",opening);$("drawerOverlay").classList.toggle("show",opening);}
+function closeSidebar(){$("sidebar").classList.remove("open");$("drawerOverlay").classList.remove("show");}
+let drawerTouchStart=0;$("sidebar").addEventListener("touchstart",e=>{drawerTouchStart=e.changedTouches[0].screenX},{passive:true});$("sidebar").addEventListener("touchend",e=>{if(drawerTouchStart-e.changedTouches[0].screenX>55)closeSidebar()},{passive:true});
 function showWelcome(){$("messages").innerHTML=`<div class="welcome" id="welcome"><div class="orb"><svg viewBox="0 0 100 100" fill="none"><path d="M27 18V78H76" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h1>What can I help with?</h1><p>I'm LUMA, your personal AI assistant.</p></div>`;}
 function addMessage(role,text){
  $("welcome")?.remove();const row=document.createElement("div");row.className="message "+role;
@@ -138,8 +140,8 @@ function saveChat(){
  else{const chat=chats.find(c=>c.id===currentChat);if(chat)chat.messages=conversation.map(m=>({role:m.role,content:m.content}));}
  try{localStorage.setItem("luma-chats",JSON.stringify(chats));}catch(e){$("status").textContent="● Storage full";}renderHistory();
 }
-function loadChat(id){const chat=chats.find(c=>c.id===id);if(!chat)return;currentChat=id;conversation=chat.messages.map(m=>({role:m.role,content:m.content}));showWelcome();conversation.forEach(m=>addMessage(m.role,m.content));$("sidebar").classList.remove("open");}
-function newChat(){conversation=[];currentChat=null;attachment="";imageData="";if(imagePreviewURL)URL.revokeObjectURL(imagePreviewURL);imagePreviewURL="";$("filePreview").innerHTML="";$("upload").value="";$("prompt").value="";showWelcome();$("status").textContent="● New chat";$("sidebar").classList.remove("open");}
+function loadChat(id){const chat=chats.find(c=>c.id===id);if(!chat)return;currentChat=id;conversation=chat.messages.map(m=>({role:m.role,content:m.content}));showWelcome();conversation.forEach(m=>addMessage(m.role,m.content));closeSidebar();}
+function newChat(){conversation=[];currentChat=null;attachment="";imageData="";if(imagePreviewURL)URL.revokeObjectURL(imagePreviewURL);imagePreviewURL="";$("filePreview").innerHTML="";$("upload").value="";$("prompt").value="";showWelcome();$("status").textContent="● New chat";closeSidebar();}
 function clearChats(){if(!confirm("Delete all saved conversations?"))return;chats=[];localStorage.removeItem("luma-chats");newChat();renderHistory();}
 function exportChat(){if(!conversation.length)return alert("No conversation to export.");const content=conversation.map(m=>(m.role==="user"?"YOU":"LUMA")+":\n"+m.content).join("\n\n");const url=URL.createObjectURL(new Blob([content],{type:"text/plain"}));const a=document.createElement("a");a.href=url;a.download="LUMA-chat.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
@@ -204,6 +206,7 @@ function voiceInput(){
 }
 function speakLast(){if(!lastReply)return alert("LUMA hasn't replied yet.");if(!window.speechSynthesis)return alert("Speech is unavailable.");speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(lastReply));}
 $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSidebar();closeSettings();}});
 try{chats=JSON.parse(localStorage.getItem("luma-chats")||"[]");if(!Array.isArray(chats))chats=[];}catch(e){chats=[];}
 applyTheme(localStorage.getItem("luma-theme")||"dark");applyFont(localStorage.getItem("luma-font")||"15px");renderHistory();
 </script>
