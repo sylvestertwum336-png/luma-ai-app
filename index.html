@@ -284,10 +284,12 @@ async function regenerateReply(){
  finally{$("send").disabled=false;}
 }
 function voiceInput(){
+ if(window.AndroidLuma){window.AndroidLuma.startVoiceInput();return;}
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Speech)return alert("Voice input is not supported in this browser. Try Chrome.");
  const rec=new Speech();rec.lang="en-US";rec.onresult=e=>{$("prompt").value+=($("prompt").value?" ":"")+e.results[0][0].transcript;};rec.onerror=()=>alert("Voice input failed. Check microphone permission and try again.");rec.start();
 }
+window.setVoiceTranscript=text=>{$("prompt").value+=($("prompt").value?" ":"")+text;$("prompt").focus();};
 function speakLast(){if(!lastReply)return alert("LUMA hasn't replied yet.");if(!window.speechSynthesis)return alert("Speech is unavailable.");speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(lastReply));}
 function speak(text){if(!("speechSynthesis"in window))return alert("Speech is unavailable in this browser.");speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));}
 $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});

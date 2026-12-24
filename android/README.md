@@ -1,0 +1,17 @@
+# LUMA AI for Android
+
+The Android app wraps the same LUMA interface in a secure local WebView origin. It keeps chat history and preferences in the app's local storage, opens Android's file picker for image/PDF/text attachments, and uses Android speech recognition for voice input.
+
+## Build
+
+Open this `android` directory in Android Studio and build the `app` debug variant, or run:
+
+```sh
+gradle -p android assembleDebug
+```
+
+The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. The GitHub Actions workflow also builds an APK on changes and publishes a permanent APK download when a `v*` tag is pushed.
+
+## API key
+
+The APK does not contain a Groq API key. Enter it once in the app's Settings; it is saved in this app's private WebView storage and reused on later launches. Do not commit or distribute an API key in the APK source.
