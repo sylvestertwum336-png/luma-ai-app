@@ -10,7 +10,7 @@ Open this `android` directory in Android Studio and build the `app` debug varian
 gradle -p android assembleDebug
 ```
 
-The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. The GitHub Actions workflow also builds an APK on changes and publishes a permanent APK download when a `v*` tag is pushed.
+The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions builds an APK artifact on pushes to `main`, tag pushes, and manual workflow runs. The artifact can be attached to a GitHub Release for a permanent download URL.
 
 The app's JavaScript runs in Android WebView, with Android-provided file selection and speech recognition. PDF.js is loaded only when a PDF is selected, so an unavailable CDN cannot prevent the app from starting.
 
