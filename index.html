@@ -9,8 +9,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{box-sizing:border-box}
-:root{--bg:#212121;--panel:#171717;--surface:#303030;--text:#f5f5f5;--muted:#a1a1aa;--border:#414141;--accent:#fff;--accentText:#171717;--fontSize:15px}
-body.light{--bg:#fff;--panel:#f7f7f8;--surface:#eeeef0;--text:#202123;--muted:#777780;--border:#dedee2;--accent:#202123;--accentText:#fff}
+:root{--bg:#111114;--panel:#19191f;--surface:#25252d;--text:#f5f5f7;--muted:#9999a5;--border:#33333e;--accent:#9b8cff;--accentText:#111114;--fontSize:15px}
+body.light{--bg:#f4f2fb;--panel:#fff;--surface:#ece9f6;--text:#191622;--muted:#716d7d;--border:#ddd8eb;--accent:#7660df;--accentText:#fff}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;height:100dvh;overflow:hidden;font-size:var(--fontSize)}
 button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}
 .app{height:100dvh;display:flex}
@@ -48,6 +48,18 @@ textarea{display:block;width:100%;height:48px;max-height:120px;resize:none;backg
 .modal-box label{font-size:13px}.primary{background:var(--accent);color:var(--accentText);border:0;border-radius:10px;padding:12px 17px}
 .secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px 17px}
 .typing{color:var(--muted)}.menu-button{display:none}.sidebar-close{display:none;background:none;border:0;font-size:25px;padding:4px 10px}.drawer-overlay{display:none;position:fixed;inset:0;background:#0009;z-index:4}.drawer-overlay.show{display:block}
+body{isolation:isolate}
+body:before,body:after{content:"";position:fixed;width:340px;height:340px;border-radius:50%;filter:blur(95px);opacity:.15;pointer-events:none;z-index:-1;animation:ambient 13s ease-in-out infinite alternate}
+body:before{background:var(--accent);top:-150px;left:18%}
+body:after{background:#35c9ff;right:-170px;bottom:-170px;animation-delay:-6s}
+.sidebar,.header,.composer,.modal-box{backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:0 8px 35px #0004}
+.sidebar,.header,.composer{background:color-mix(in srgb,var(--panel) 82%,transparent)}
+.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent),0 0 25px color-mix(in srgb,var(--accent) 15%,transparent)}
+.orb{box-shadow:0 0 12px var(--accent),0 0 35px color-mix(in srgb,var(--accent) 35%,transparent);animation:orbit 5s ease-in-out infinite,orbGlow 2.5s ease-in-out infinite alternate}
+.send{animation:sendGlow 3s ease-in-out infinite}
+@keyframes ambient{to{transform:translate(80px,65px) scale(1.25);opacity:.24}}
+@keyframes orbGlow{to{box-shadow:0 0 22px var(--accent),0 0 60px color-mix(in srgb,var(--accent) 48%,transparent)}}
+@keyframes sendGlow{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 10%,transparent),0 0 25px color-mix(in srgb,var(--accent) 65%,transparent)}}
 @media(max-width:650px){.sidebar-close{display:block}.sidebar{display:none;position:fixed;z-index:5;inset:0 auto 0 0;width:270px;box-shadow:10px 0 30px #0005}.sidebar.open{display:flex}.menu-button{display:inline-block}.messages{padding:12px}.welcome{margin-top:16vh}.welcome h1{font-size:28px}.composer-wrap{padding:8px 10px 15px}}
 </style>
 </head>
@@ -114,7 +126,7 @@ textarea{display:block;width:100%;height:48px;max-height:120px;resize:none;backg
 "use strict";
 let apiKey="",conversation=[],chats=[],currentChat=null,lastReply="",attachment="",imageData="",imagePreviewURL="";
 const $=id=>document.getElementById(id);
-const SYSTEM_PROMPT="You are LUMA, a personal AI created by Sylvester TB from Kumasi, Ghana. You are helpful, smart, friendly, creative and honest. Communicate naturally and explain things clearly. Never pretend to know something you do not know. You are LUMA, not ChatGPT.";
+const SYSTEM_PROMPT="You are LUMA, a personal AI created by Sylvester TB from Kumasi, Ghana. You are helpful, smart, friendly, creative and honest. Communicate naturally and explain things clearly. Never pretend to know something you do not know. You are LUMA, not ChatGPT. Sylvester TB jokingly says he has had 50 ex-girlfriends and currently has one girlfriend. You may playfully joke with him about this when appropriate, but do not present those numbers as verified facts.";
 
 function openSettings(){$("settings").style.display="grid";$("apiKey").value=apiKey;$("themeChoice").value=document.body.classList.contains("light")?"light":"dark";$("fontChoice").value=localStorage.getItem("luma-font")||"15px";}
 function closeSettings(){$("settings").style.display="none";}
