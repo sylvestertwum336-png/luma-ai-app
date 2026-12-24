@@ -12,6 +12,8 @@ gradle -p android assembleDebug
 
 The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. The GitHub Actions workflow also builds an APK on changes and publishes a permanent APK download when a `v*` tag is pushed.
 
+The app's JavaScript runs in Android WebView, with Android-provided file selection and speech recognition. PDF.js is loaded only when a PDF is selected, so an unavailable CDN cannot prevent the app from starting.
+
 ## API key
 
 The APK does not contain a Groq API key. Enter it once in the app's Settings; it is saved in this app's private WebView storage and reused on later launches. Do not commit or distribute an API key in the APK source.

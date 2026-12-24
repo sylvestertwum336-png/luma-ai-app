@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#212121">
 <title>LUMA AI</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23212121'/%3E%3Cpath d='M27 18V78H76' fill='none' stroke='white' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#111114;--panel:#19191f;--surface:#25252d;--text:#f5f5f7;--muted:#9999a5;--border:#33333e;--accent:#9b8cff;--accentText:#111114;--fontSize:15px}
@@ -125,7 +124,7 @@ body.light .sidebar,body.light .header,body.light .composer,body.light .modal-bo
 <main class="main">
  <header class="header">
   <div class="header-brand"><button class="icon menu-button" onclick="toggleSidebar()">☰</button><b>LUMA</b></div>
-  <div><span class="status" id="status">● Ready</span><button class="icon" onclick="openSettings()">⚙</button></div>
+  <div><span class="status" id="status">● No key</span><button class="icon" onclick="openSettings()">⚙</button></div>
  </header>
  <section class="messages" id="messages">
   <div class="welcome" id="welcome">
@@ -172,6 +171,8 @@ body.light .sidebar,body.light .header,body.light .composer,body.light .modal-bo
 "use strict";
 let apiKey="",conversation=[],chats=[],currentChat=null,lastReply="",attachment="",imageData="",imagePreviewURL="";
 const $=id=>document.getElementById(id);
+window.addEventListener("error",event=>{const status=$("status");if(status){status.textContent="● App error";status.title=event.message;}});
+window.addEventListener("unhandledrejection",event=>{const status=$("status");if(status){status.textContent="● App error";status.title=String(event.reason||"App initialization failed");}});
 const SYSTEM_PROMPT="You are LUMA, a personal AI created by Sylvester TB from Kumasi, Ghana. You are helpful, smart, friendly, creative and honest. Communicate naturally and explain things clearly. Never pretend to know something you do not know. You are LUMA, not ChatGPT. Sylvester TB jokingly says he has had 50 ex-girlfriends and currently has one girlfriend. You may playfully joke with him about this when appropriate, but do not present those numbers as verified facts.";
 
 const animationNames=["Fade","Slide","Zoom","Rise","Glow","Bounce","Blur","Flip","Soft pop","Gentle float","Pulse","Drift","Scale up","Scale down","Slide left","Slide right","Slide up","Slide down","Fade left","Fade right","Fade up","Fade down","Zoom in","Zoom out","Elastic","Soft bounce","Glow pulse","Float up","Float down","Tilt","Rotate","Sway","Wave","Shimmer","Focus","Reveal","Lift","Drop","Pop","Smooth rise","Smooth slide","Soft reveal","Dream","Neon glow","Light sweep","Quick fade","Slow fade","Spring","Subtle zoom","Clean"];
@@ -228,6 +229,15 @@ async function compressImage(file){
   return canvas.toDataURL("image/jpeg",0.82);
  }finally{URL.revokeObjectURL(objectURL);}
 }
+function loadPdfJs(){
+ if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  script.onload=()=>window.pdfjsLib?resolve(window.pdfjsLib):reject(new Error("PDF reader failed to initialize."));
+  script.onerror=()=>reject(new Error("Could not load the PDF reader. Check your internet connection."));
+  document.head.appendChild(script);
+ });
+}
 async function readUpload(event){
  const file=event.target.files[0];if(!file)return;
  if(file.size>8*1024*1024){alert("Maximum file size is 8 MB.");event.target.value="";return;}
@@ -239,7 +249,7 @@ async function readUpload(event){
    const img=document.createElement("img");img.src=imagePreviewURL;const label=document.createElement("span");label.textContent=file.name+" — ready for image questions";$("filePreview").append(img,label);
    attachment="Image attached: "+file.name;
   }else if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
-   if(!window.pdfjsLib)throw new Error("PDF reader is still loading. Try again in a moment.");
+   await loadPdfJs();
    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
    if(pdf.numPages>30)throw new Error("Please use a PDF with 30 pages or fewer.");
