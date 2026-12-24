@@ -131,12 +131,6 @@ body.light .sidebar,body.light .header,body.light .composer,body.light .modal-bo
   <div class="welcome" id="welcome">
    <div class="orb">L</div>
    <h1>What can I help with?</h1><p>I'm LUMA, your personal AI assistant.</p>
-   <div class="suggestions">
-    <button onclick="suggest('Tell me something interesting')">💡 Interesting facts</button>
-    <button onclick="suggest('Help me write something creative')">✍️ Writing</button>
-    <button onclick="suggest('Teach me something new')">📚 Learn</button>
-    <button onclick="suggest('Help me write some code')">💻 Coding</button>
-   </div>
   </div>
  </section>
  <div class="composer-wrap">
@@ -147,7 +141,6 @@ body.light .sidebar,body.light .header,body.light .composer,body.light .modal-bo
     <button class="tool" onclick="document.getElementById('upload').click()" title="Attach file">＋</button>
     <button class="tool" onclick="voiceInput()" title="Voice input">🎙️</button>
     <button class="tool" onclick="speakLast()" title="Read response aloud">🔊</button>
-    <button class="tool" onclick="exportChat()" title="Export chat">📥</button>
    </div><button class="send" id="send" onclick="sendMessage()">↑</button></div>
    <input id="upload" type="file" hidden accept="image/*,.pdf,.txt,.md">
   </div>
