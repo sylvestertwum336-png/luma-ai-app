@@ -295,7 +295,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSidebar();clos
  $("prompt").addEventListener("input",e=>{e.target.style.height="48px";e.target.style.height=Math.min(e.target.scrollHeight,120)+"px";});
  $("settings").addEventListener("click",e=>{if(e.target.id==="settings")closeSettings();});
 try{chats=JSON.parse(localStorage.getItem("luma-enhanced-chats")||"[]");if(!Array.isArray(chats))chats=[];}catch(e){chats=[];}
-apiKey=localStorage.getItem("luma-enhanced-key")||"";
+apiKey=localStorage.getItem("luma-enhanced-key")||localStorage.getItem("luma-key")||"";
+if(apiKey)localStorage.setItem("luma-enhanced-key",apiKey);
+$("status").textContent=apiKey?"● Key saved":"● No key";
 applyTheme(localStorage.getItem("luma-enhanced-theme")||"dark");applyFont(localStorage.getItem("luma-enhanced-font")||"15px");
 document.documentElement.style.setProperty("--accent",localStorage.getItem("luma-enhanced-color")||"#9b8cff");document.documentElement.style.setProperty("--speed",localStorage.getItem("luma-enhanced-speed")||".35s");$("model").value=localStorage.getItem("luma-enhanced-model")||"openai/gpt-oss-20b";
 applyAnimation();loadSoundSettings();renderHistory();
